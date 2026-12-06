@@ -1,123 +1,730 @@
-// Mobile Menu Toggle
-const menuBtn = document.querySelector('.menu-btn');
-const navLinks = document.querySelector('.nav-links');
-const body = document.body;
+document.addEventListener('DOMContentLoaded', () => {
+    const html = document.documentElement;
+    const body = document.body;
+    const header = document.getElementById('header');
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    const navAnchors = document.querySelectorAll('.nav-links a');
+    const themeToggle = document.getElementById('themeToggle');
+    const scrollProgress = document.getElementById('scrollProgress');
+    const backToTop = document.getElementById('backToTop');
+    const progressRingCircle = document.querySelector('.progress-ring-circle');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toastMessage');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Function to toggle the menu
-function toggleMenu() {
-    navLinks.classList.toggle('active');
-    menuBtn.classList.toggle('open');
-    body.classList.toggle('no-scroll');
-}
+    // Update footer year dynamically
+    const yearEl = document.getElementById('currentYear');
+    if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+    }
 
-// Event listener for menu button
-menuBtn.addEventListener('click', toggleMenu);
+    // =========================================================================
+    // Toast Helper
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+        if (!toast || !toastMessage) return;
+        toastMessage.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2600);
+    }
 
-// Close mobile menu when a link is clicked
-document.querySelectorAll('.nav-links li a').forEach(link => {
-    link.addEventListener('click', () => {
-        if (navLinks.classList.contains('active')) {
-            toggleMenu();
+    // =========================================================================
+    // Dark / Light Theme Toggle
+    // =========================================================================
+    function getTheme() {
+        return html.getAttribute('data-theme') || 'dark';
+    }
+
+    function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        try {
+            localStorage.setItem('rb-theme', theme);
+        } catch (e) {
+            // Ignore storage restrictions
+        }
+        if (themeToggle) {
+            themeToggle.setAttribute(
+                'aria-label',
+                theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            );
+        }
+    }
+
+    applyTheme(getTheme());
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const nextTheme = getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            showToast(`Switched to ${nextTheme} mode`);
+        });
+    }
+
+    // =========================================================================
+    // Mobile Menu Drawer
+    // =========================================================================
+    function setMenuOpen(isOpen) {
+        if (!navLinks || !menuBtn) return;
+        navLinks.classList.toggle('active', isOpen);
+        menuBtn.classList.toggle('open', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(isOpen));
+        body.classList.toggle('no-scroll', isOpen);
+    }
+
+    if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+            const isOpen = !navLinks.classList.contains('active');
+            setMenuOpen(isOpen);
+        });
+    }
+
+    navAnchors.forEach((link) => {
+        link.addEventListener('click', () => {
+            if (navLinks && navLinks.classList.contains('active')) {
+                setMenuOpen(false);
+            }
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (
+            navLinks &&
+            navLinks.classList.contains('active') &&
+            !navLinks.contains(e.target) &&
+            menuBtn &&
+            !menuBtn.contains(e.target)
+        ) {
+            setMenuOpen(false);
         }
     });
-});
 
-// Close mobile menu when clicking outside
-document.addEventListener('click', (e) => {
-    if (navLinks.classList.contains('active') && 
-        !navLinks.contains(e.target) && 
-        !menuBtn.contains(e.target)) {
-        toggleMenu();
-    }
-});
-
-// Close mobile menu on window resize
-window.addEventListener('resize', () => {
-    if (window.innerWidth > 768 && navLinks.classList.contains('active')) {
-        toggleMenu();
-    }
-});
-
-// Initialize Typed.js for the typing animation
-document.addEventListener('DOMContentLoaded', function() {
-    const options = {
-        strings: [
-            'Software Developer',
-            'Passionate FullStack Web Developer',
-            'Python/Java Programmer',
-            'Problem Solver',
-            'Web Designer'
-        ],
-        typeSpeed: 50,
-        backSpeed: 30,
-        backDelay: 1500,
-        startDelay: 500,
-        loop: true,
-        smartBackspace: true
-    };
-    
-    const typed = new Typed('.typed-text', options);
-});
-
-// Form submission (prevent default for demo)
-const contactForm = document.getElementById('contactForm');
-if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        // Simple form validation
-        const name = document.getElementById('name').value;
-        const email = document.getElementById('email').value;
-        const subject = document.getElementById('subject').value;
-        const message = document.getElementById('message').value;
-        
-        if (name && email && subject && message) {
-            // In a real application, you would send this data to a server
-            alert('Thank you for your message! I will get back to you soon.');
-            contactForm.reset();
-        } else {
-            alert('Please fill out all fields');
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 900 && navLinks && navLinks.classList.contains('active')) {
+            setMenuOpen(false);
         }
     });
-}
 
-// Add smooth scrolling for all anchor links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        const targetId = this.getAttribute('href');
-        const targetElement = document.querySelector(targetId);
-        
-        if (targetElement) {
+    // =========================================================================
+    // Typed.js Hero Role Cycler
+    // =========================================================================
+    if (window.Typed && document.querySelector('.typed-text')) {
+        new Typed('.typed-text', {
+            strings: [
+                'Software Engineer',
+                'Part-Time Freelancer',
+                'Next.js & Golang Developer',
+                'IoT Smart Monitoring Builder',
+                'React.js & REST API Engineer'
+            ],
+            typeSpeed: 48,
+            backSpeed: 28,
+            backDelay: 1600,
+            startDelay: 350,
+            loop: true,
+            smartBackspace: true
+        });
+    }
+
+    // =========================================================================
+    // Scroll Progress, Sticky Header, Active Section & Back-to-Top
+    // =========================================================================
+    const sections = document.querySelectorAll('main section[id]');
+    const ringCircumference = 125.66;
+
+    function handleScroll() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+
+        if (scrollProgress) {
+            scrollProgress.style.width = `${(progress * 100).toFixed(2)}%`;
+        }
+
+        if (header) {
+            header.classList.toggle('scrolled', scrollTop > 20);
+        }
+
+        if (backToTop) {
+            backToTop.classList.toggle('visible', scrollTop > 360);
+        }
+
+        if (progressRingCircle) {
+            const offset = ringCircumference * (1 - progress);
+            progressRingCircle.style.strokeDashoffset = offset.toFixed(2);
+        }
+
+        // Active navigation link
+        let currentId = 'home';
+        const triggerPoint = scrollTop + 160;
+        sections.forEach((sec) => {
+            if (triggerPoint >= sec.offsetTop) {
+                currentId = sec.getAttribute('id');
+            }
+        });
+
+        navAnchors.forEach((link) => {
+            const href = link.getAttribute('href');
+            link.classList.toggle('active', href === `#${currentId}`);
+        });
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
+    if (backToTop) {
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
+    }
+
+    // Smooth scroll with header offset for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', function (e) {
+            const targetId = this.getAttribute('href');
+            if (!targetId || targetId === '#') return;
+            const target = document.querySelector(targetId);
+            if (!target) return;
+            e.preventDefault();
+            const headerOffset = header ? header.offsetHeight + 8 : 76;
+            const targetPosition = target.getBoundingClientRect().top + window.scrollY - headerOffset;
             window.scrollTo({
-                top: targetElement.offsetTop - 60,
-                behavior: 'smooth'
+                top: Math.max(0, targetPosition),
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+            });
+        });
+    });
+
+    // =========================================================================
+    // Scroll Reveal, Skill Bars & Stat Counters (IntersectionObserver)
+    // =========================================================================
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    const skillBars = document.querySelectorAll('.skill-bar[data-level]');
+    const statCounters = document.querySelectorAll('.stat-value[data-count]');
+
+    function animateCounter(el) {
+        if (el.dataset.animated === 'true') return;
+        el.dataset.animated = 'true';
+        const target = parseFloat(el.dataset.count);
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        if (prefersReducedMotion || isNaN(target)) {
+            el.textContent = target.toFixed(decimals) + suffix;
+            return;
+        }
+        const duration = 1100;
+        const start = performance.now();
+        function frame(now) {
+            const elapsed = now - start;
+            const t = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const val = target * eased;
+            el.textContent = val.toFixed(decimals) + suffix;
+            if (t < 1) {
+                requestAnimationFrame(frame);
+            } else {
+                el.textContent = target.toFixed(decimals) + suffix;
+            }
+        }
+        requestAnimationFrame(frame);
+    }
+
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver(
+            (entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    const delay = parseInt(entry.target.dataset.delay || '0', 10);
+                    setTimeout(() => {
+                        entry.target.classList.add('revealed');
+                    }, delay);
+                    obs.unobserve(entry.target);
+                });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        );
+        revealEls.forEach((el) => revealObserver.observe(el));
+
+        const skillObserver = new IntersectionObserver(
+            (entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    const level = entry.target.dataset.level || '0';
+                    entry.target.style.width = `${level}%`;
+                    obs.unobserve(entry.target);
+                });
+            },
+            { threshold: 0.25 }
+        );
+        skillBars.forEach((bar) => skillObserver.observe(bar));
+
+        const counterObserver = new IntersectionObserver(
+            (entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    animateCounter(entry.target);
+                    obs.unobserve(entry.target);
+                });
+            },
+            { threshold: 0.4 }
+        );
+        statCounters.forEach((c) => counterObserver.observe(c));
+    } else {
+        revealEls.forEach((el) => el.classList.add('revealed'));
+        skillBars.forEach((bar) => {
+            bar.style.width = `${bar.dataset.level || 0}%`;
+        });
+    }
+
+    // =========================================================================
+    // Spotlight Cursor Tracking on Cards
+    // =========================================================================
+    if (!prefersReducedMotion) {
+        document.querySelectorAll('.spotlight-card').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    }
+
+    // =========================================================================
+    // Skills Category Filter Tabs
+    // =========================================================================
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const skillCards = document.querySelectorAll('.skill-card');
+
+    filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            filterButtons.forEach((b) => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+
+            skillCards.forEach((card) => {
+                const match = filter === 'all' || card.dataset.category === filter;
+                card.classList.toggle('is-hidden', !match);
+                if (match) {
+                    card.classList.add('revealed');
+                    const bar = card.querySelector('.skill-bar[data-level]');
+                    if (bar) {
+                        bar.style.width = `${bar.dataset.level}%`;
+                    }
+                }
+            });
+        });
+    });
+
+    // =========================================================================
+    // Copy to Clipboard Buttons
+    // =========================================================================
+    document.querySelectorAll('.copy-btn[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const value = btn.dataset.copy;
+            try {
+                await navigator.clipboard.writeText(value);
+                showToast(`Copied "${value}"`);
+            } catch (err) {
+                const temp = document.createElement('textarea');
+                temp.value = value;
+                temp.setAttribute('readonly', '');
+                temp.style.position = 'absolute';
+                temp.style.left = '-9999px';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast(`Copied "${value}"`);
+            }
+        });
+    });
+
+    // =========================================================================
+    // Project Details Modal
+    // =========================================================================
+    const projectDetails = {
+        'smart-monitoring': {
+            eyebrow: 'Current Project • Abhijeet Technoplast',
+            title: 'Smart Monitoring System (IoT)',
+            summary:
+                'An IoT-based Smart Monitoring System engineered at Abhijeet Technoplast, Pune, combining a responsive Next.js dashboard with high-performance Golang backend services for real-time telemetry and hosted operations.',
+            highlights: [
+                'Built real-time monitoring dashboards in Next.js and React.js for live device and sensor visibility.',
+                'Developed concurrent backend APIs and telemetry pipelines in Golang (Go) with WebSocket and REST support.',
+                'Configured and managed production hosting environments using PM2 process orchestration and PuTTY SSH workflows.',
+                'Designed for reliable uptime, low-latency status updates, and clean operational oversight.'
+            ],
+            tech: ['Next.js', 'Golang', 'IoT Systems', 'React.js', 'WebSockets', 'REST APIs', 'PM2', 'PuTTY', 'Hosting'],
+            links: [
+                {
+                    label: 'Open Live App',
+                    href: 'https://app.abhijeetplastics.co.in/',
+                    icon: 'fas fa-external-link-alt',
+                    variant: 'primary-btn'
+                },
+                {
+                    label: 'Enquire About This Work',
+                    href: 'mailto:rohanbadhe97@gmail.com?subject=Enquiry%20regarding%20Smart%20Monitoring%20System',
+                    icon: 'fas fa-envelope',
+                    variant: 'secondary-btn'
+                }
+            ]
+        },
+        shop: {
+            eyebrow: 'Part-Time Freelance • Live Storefront',
+            title: 'New Collection Shop',
+            summary:
+                'A freelance online shopping web application built and deployed to Vercel, focused on clean product presentation, smooth navigation, and mobile-first responsiveness.',
+            highlights: [
+                'Designed a modern storefront layout tailored for browsing collections across desktop and mobile viewports.',
+                'Delivered end-to-end as a part-time freelance build with fast cloud hosting on Vercel.',
+                'Structured clean UI components for effortless navigation and product discovery.'
+            ],
+            tech: ['Next.js / React', 'Responsive UI', 'CSS3', 'Vercel'],
+            links: [
+                {
+                    label: 'Visit Live Site',
+                    href: 'https://new-collection-shopp.vercel.app/',
+                    icon: 'fas fa-external-link-alt',
+                    variant: 'primary-btn'
+                }
+            ]
+        },
+        iq: {
+            eyebrow: 'Frontend & Interactive App',
+            title: 'IQ Test Online',
+            summary:
+                'An interactive online cognitive assessment application designed to deliver dynamic IQ questions, instant score computation, and smooth navigation across all screen sizes.',
+            highlights: [
+                'Dynamic question rendering with real-time score calculation and immediate result breakdown.',
+                'Responsive React & JavaScript UI crafted for desktop and mobile browsers.',
+                'Clean, distraction-free test flow with user-friendly controls and instant feedback.',
+                'Deployed continuously on Vercel with source hosted on GitHub.'
+            ],
+            tech: ['React', 'JavaScript (ES6+)', 'HTML5', 'CSS3', 'Vercel'],
+            links: [
+                {
+                    label: 'Live Demo',
+                    href: 'https://iq-test-online-mini-project-jmxb.vercel.app/',
+                    icon: 'fas fa-external-link-alt',
+                    variant: 'primary-btn'
+                },
+                {
+                    label: 'View Source on GitHub',
+                    href: 'https://github.com/Rohan-Badhe/IQ-Test-Online-Mini-Project-',
+                    icon: 'fab fa-github',
+                    variant: 'secondary-btn'
+                }
+            ]
+        },
+        hostel: {
+            eyebrow: 'Full-Stack Web Platform',
+            title: 'Hostel Management System',
+            summary:
+                'A comprehensive web-based hostel administration platform built to streamline student onboarding, room allocation, fee tracking, and leave request workflows.',
+            highlights: [
+                'Implemented server-side business logic in PHP exposed through clean RESTful APIs.',
+                'Integrated MySQL relational database schema for student records, rooms, and fee statuses.',
+                'Built student-facing modules to view room details, submit leave applications, and track fees online.',
+                'Validated API endpoints with Postman and incorporated Core Java, Angular, and AWS workflows.'
+            ],
+            tech: ['PHP', 'Core Java', 'MySQL / MySQLi', 'Angular', 'REST APIs', 'Postman', 'AWS'],
+            links: [
+                {
+                    label: 'Visit GitHub Profile',
+                    href: 'https://github.com/Rohan-Badhe',
+                    icon: 'fab fa-github',
+                    variant: 'primary-btn'
+                }
+            ]
+        }
+    };
+
+    const projectModal = document.getElementById('projectModal');
+    const modalClose = document.getElementById('modalClose');
+    const modalEyebrow = document.getElementById('modalEyebrow');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSummary = document.getElementById('modalSummary');
+    const modalHighlights = document.getElementById('modalHighlights');
+    const modalTech = document.getElementById('modalTech');
+    const modalLinks = document.getElementById('modalLinks');
+
+    function openProjectModal(key) {
+        const data = projectDetails[key];
+        if (!data || !projectModal) return;
+
+        modalEyebrow.textContent = data.eyebrow;
+        modalTitle.textContent = data.title;
+        modalSummary.textContent = data.summary;
+
+        modalHighlights.innerHTML = '';
+        data.highlights.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            modalHighlights.appendChild(li);
+        });
+
+        modalTech.innerHTML = '';
+        data.tech.forEach((t) => {
+            const span = document.createElement('span');
+            span.textContent = t;
+            modalTech.appendChild(span);
+        });
+
+        modalLinks.innerHTML = '';
+        data.links.forEach((lnk) => {
+            const a = document.createElement('a');
+            a.href = lnk.href;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = `btn ${lnk.variant} small-btn`;
+            a.innerHTML = `<i class="${lnk.icon}" aria-hidden="true"></i><span>${lnk.label}</span>`;
+            modalLinks.appendChild(a);
+        });
+
+        projectModal.classList.add('open');
+        projectModal.setAttribute('aria-hidden', 'false');
+        body.classList.add('no-scroll');
+    }
+
+    function closeProjectModal() {
+        if (!projectModal) return;
+        projectModal.classList.remove('open');
+        projectModal.setAttribute('aria-hidden', 'true');
+        if (!navLinks || !navLinks.classList.contains('active')) {
+            body.classList.remove('no-scroll');
+        }
+    }
+
+    document.querySelectorAll('.project-detail-btn[data-project]').forEach((btn) => {
+        btn.addEventListener('click', () => openProjectModal(btn.dataset.project));
+    });
+
+    if (modalClose) {
+        modalClose.addEventListener('click', closeProjectModal);
+    }
+
+    if (projectModal) {
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) {
+                closeProjectModal();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (projectModal && projectModal.classList.contains('open')) {
+                closeProjectModal();
+            }
+            if (navLinks && navLinks.classList.contains('active')) {
+                setMenuOpen(false);
+            }
+        }
+    });
+
+    // =========================================================================
+    // Contact Form Handling (Enquiry Chips, Validation & Char Count)
+    // =========================================================================
+    const contactForm = document.getElementById('contactForm');
+    const formStatus = document.getElementById('formStatus');
+    const enquiryChips = document.querySelectorAll('.enquiry-chip');
+    const enquiryTypeInput = document.getElementById('enquiryType');
+    const messageEl = document.getElementById('message');
+    const charCountEl = document.getElementById('charCount');
+
+    enquiryChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+            enquiryChips.forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            if (enquiryTypeInput) {
+                enquiryTypeInput.value = chip.dataset.topic || 'General Enquiry';
+            }
+        });
+    });
+
+    if (messageEl && charCountEl) {
+        messageEl.addEventListener('input', () => {
+            charCountEl.textContent = `${messageEl.value.length} / 1000`;
+        });
+    }
+
+    function setFieldError(fieldId, errorId, msg) {
+        const field = document.getElementById(fieldId);
+        const err = document.getElementById(errorId);
+        if (field) field.classList.toggle('invalid', Boolean(msg));
+        if (err) err.textContent = msg || '';
+    }
+
+    ['name', 'email', 'subject', 'message'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => setFieldError(id, `${id}Error`, ''));
+        }
+    });
+
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const message = messageEl ? messageEl.value.trim() : '';
+            const topic = enquiryTypeInput ? enquiryTypeInput.value : 'General Enquiry';
+
+            let hasError = false;
+            if (!name) {
+                setFieldError('name', 'nameError', 'Please enter your name.');
+                hasError = true;
+            }
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailPattern.test(email)) {
+                setFieldError('email', 'emailError', 'Please enter a valid email address.');
+                hasError = true;
+            }
+            if (!subject) {
+                setFieldError('subject', 'subjectError', 'Please add a subject.');
+                hasError = true;
+            }
+            if (!message) {
+                setFieldError('message', 'messageError', 'Please write a short message.');
+                hasError = true;
+            }
+
+            if (hasError) {
+                if (formStatus) {
+                    formStatus.textContent = 'Please fix the highlighted fields above.';
+                    formStatus.classList.add('error');
+                }
+                return;
+            }
+
+            if (formStatus) {
+                formStatus.classList.remove('error');
+                formStatus.textContent = `Thanks, ${name}! Opening your email client for "${topic}"...`;
+            }
+            showToast('Enquiry ready! Opening your email app.');
+
+            const mailSubject = encodeURIComponent(`[${topic}] ${subject}`);
+            const mailBody = encodeURIComponent(
+                `Hi Rohan,\n\nEnquiry Type: ${topic}\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+            );
+            window.location.href = `mailto:rohanbadhe97@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+            contactForm.reset();
+            if (charCountEl) charCountEl.textContent = '0 / 1000';
+        });
+    }
+
+    // =========================================================================
+    // Hero Interactive Particle Constellation Canvas
+    // =========================================================================
+    const canvas = document.getElementById('heroCanvas');
+    if (canvas && !prefersReducedMotion) {
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        let particles = [];
+        const mouse = { x: null, y: null, radius: 130 };
+
+        function resizeCanvas() {
+            const hero = canvas.parentElement;
+            if (!hero) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = hero.clientWidth;
+            height = hero.clientHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            initParticles();
+        }
+
+        function initParticles() {
+            const count = Math.min(Math.floor((width * height) / 18000), 60);
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    r: Math.random() * 1.8 + 1.1
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, width, height);
+            const isDark = getTheme() === 'dark';
+            const dotColor = isDark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(37, 99, 235, 0.45)';
+            const lineBase = isDark ? '56, 189, 248' : '37, 99, 235';
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = mouse.x - p.x;
+                    const dy = mouse.y - p.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < mouse.radius && dist > 0) {
+                        const force = (mouse.radius - dist) / mouse.radius;
+                        p.x -= (dx / dist) * force * 1.2;
+                        p.y -= (dy / dist) * force * 1.2;
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = dotColor;
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const q = particles[j];
+                    const dist = Math.hypot(p.x - q.x, p.y - q.y);
+                    if (dist < 130) {
+                        const alpha = (1 - dist / 130) * (isDark ? 0.18 : 0.14);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(q.x, q.y);
+                        ctx.strokeStyle = `rgba(${lineBase}, ${alpha.toFixed(3)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        const heroSection = canvas.parentElement;
+        if (heroSection) {
+            heroSection.addEventListener('mousemove', (e) => {
+                const rect = heroSection.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left;
+                mouse.y = e.clientY - rect.top;
+            });
+            heroSection.addEventListener('mouseleave', () => {
+                mouse.x = null;
+                mouse.y = null;
             });
         }
-    });
-});
 
-// Add active class to nav links based on scroll position
-window.addEventListener('scroll', () => {
-    const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('.nav-links li a');
-    
-    let current = '';
-    
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        
-        if (pageYOffset >= sectionTop - 150) {
-            current = section.getAttribute('id');
-        }
-    });
-    
-    navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href').substring(1) === current) {
-            link.classList.add('active');
-        }
-    });
-}); 
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        requestAnimationFrame(drawParticles);
+    }
+});
