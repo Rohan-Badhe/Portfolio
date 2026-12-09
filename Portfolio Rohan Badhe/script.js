@@ -388,18 +388,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             ]
         },
+        xoomgrid: {
+            eyebrow: 'Freelance Project • xoomgrid.com',
+            title: 'XoomGrid — Official Website & AI Assistant',
+            summary:
+                'A freelance full-stack website and AI assistant platform built for XoomGrid (xoomgrid.com), a Pune-based technology studio specializing in Industrial IoT, Custom Software, Full-Stack Web & Mobile Apps, and UI/UX Design.',
+            highlights: [
+                'Built 4 multi-section pages (Home, About, Services, Contact) with an animated 4-stage IoT pipeline (Sensors → Edge Gateway → Cloud → Dashboards) and category-filterable Service Explorer across 12 services.',
+                'Engineered an interactive waving-robot AI ChatWidget powered by @google/genai streaming live replies via POST /api/chat with automatic model fallback, safe Markdown rendering, and sessionStorage persistence.',
+                'Implemented strict shared client/server validation (lib/contactValidation.js) with 10–15 digit phone checks, website honeypot bot protection, and production IP rate limiting.',
+                'Integrated Resend HTML + plain-text enquiry notifications (/api/contact) with ?service= URL preset support and mobile-first dvh-aware UI.'
+            ],
+            tech: ['Next.js 16', 'React 19', 'Tailwind CSS v4', 'Google Gemini AI', 'Resend', 'Turbopack', 'ESLint', 'Freelance'],
+            links: [
+                {
+                    label: 'Live Site',
+                    href: 'https://xoomgrid.com/',
+                    icon: 'fas fa-external-link-alt',
+                    variant: 'primary-btn'
+                },
+                {
+                    label: 'Code',
+                    href: 'https://github.com/Rohan-Badhe/xoomgrid-',
+                    icon: 'fab fa-github',
+                    variant: 'secondary-btn'
+                }
+            ]
+        },
         infomiles: {
-            eyebrow: 'Live Web Platform • infomiles.in',
+            eyebrow: 'Freelance Web Platform • infomiles.in',
             title: 'Infomiles',
             summary:
-                'A production web platform deployed live at infomiles.in, built with a responsive layout, clean information architecture, and source code maintained on GitHub.',
+                'A freelance production web platform deployed live at infomiles.in, built with a responsive layout, clean information architecture, and source code maintained on GitHub.',
             highlights: [
-                'Live production deployment accessible at infomiles.in with custom domain configuration.',
+                'Delivered end-to-end as a freelance project with live production deployment accessible at infomiles.in.',
                 'Fully responsive interface designed to adapt smoothly across desktop, tablet, and mobile devices.',
                 'Structured navigation and clean UI presentation for fast, accessible browsing.',
                 'Source code versioned and hosted publicly on GitHub.'
             ],
-            tech: ['Web Platform', 'Responsive UI', 'Production Hosting', 'GitHub'],
+            tech: ['Web Platform', 'Responsive UI', 'Production Hosting', 'Freelance', 'GitHub'],
             links: [
                 {
                     label: 'Live Demo',

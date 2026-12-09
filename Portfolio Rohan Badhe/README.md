@@ -57,7 +57,8 @@ This portfolio is built with semantic **HTML5**, modern **CSS3** (custom propert
 | Project | Role / Type | Highlights | Links |
 | :--- | :--- | :--- | :--- |
 | **Smart Monitoring System** | Current &bull; IoT Platform | Real-time IoT telemetry &amp; device monitoring built at Abhijeet Technoplast with **Next.js**, **Golang**, **WebSockets**, **PM2**, and **PuTTY** hosting | [Live App](https://app.abhijeetplastics.co.in/) |
-| **Infomiles** | Live Web Platform | Production web platform featuring responsive UI, structured content delivery, and custom domain hosting | [Live Demo](https://infomiles.in) &bull; [Code](https://github.com/Rohan-Badhe/Infomiles-) |
+| **XoomGrid — Website &amp; AI Assistant** | Part-Time Freelance | Official website &amp; streaming Gemini AI robot chat assistant built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, **@google/genai**, and **Resend** | [Live Site](https://xoomgrid.com/) &bull; [Code](https://github.com/Rohan-Badhe/xoomgrid-) |
+| **Infomiles** | Part-Time Freelance | Freelance production web platform featuring responsive UI, structured content delivery, and custom domain hosting | [Live Demo](https://infomiles.in) &bull; [Code](https://github.com/Rohan-Badhe/Infomiles-) |
 | **New Collection Shop** | Part-Time Freelance | Mobile-first e-commerce storefront crafted for smooth product browsing and deployed on **Vercel** | [Live Site](https://new-collection-shopp.vercel.app/) |
 | **IQ Test Online** | Interactive Web App | Dynamic cognitive assessment platform in **React** with instant score calculation | [Live Demo](https://iq-test-online-mini-project-jmxb.vercel.app/) &bull; [Code](https://github.com/Rohan-Badhe/IQ-Test-Online-Mini-Project-) |
 | **Hostel Management System** | Full-Stack System | Room allocation, student records, fee tracking, and leave management APIs with **PHP**, **Core Java**, **MySQL**, **Angular**, **Postman**, and **AWS** | [GitHub](https://github.com/Rohan-Badhe) |
@@ -68,7 +69,8 @@ This portfolio is built with semantic **HTML5**, modern **CSS3** (custom propert
 <br />
 
 - **Smart Monitoring System (IoT):** Full-width flagship card on desktop (`project-card--featured`) showcasing live telemetry visualization in Next.js/React backed by concurrent Golang REST & WebSocket APIs, orchestrated with PM2 over SSH (PuTTY).
-- **Infomiles (`infomiles.in`):** Custom `logo.webp` showcase card linking directly to the live production domain (`https://infomiles.in`) and repository (`https://github.com/Rohan-Badhe/Infomiles-`).
+- **XoomGrid (`xoomgrid.com`):** Freelance full-stack website and AI assistant built with Next.js 16 (Turbopack), React 19, Tailwind CSS v4, `@google/genai` streaming chat widget, shared client/server validation, honeypot + rate limiting, and Resend email notifications (`https://github.com/Rohan-Badhe/xoomgrid-`).
+- **Infomiles (`infomiles.in`):** Freelance custom `logo.webp` showcase card linking directly to the live production domain (`https://infomiles.in`) and repository (`https://github.com/Rohan-Badhe/Infomiles-`).
 - **New Collection Shop:** Part-time freelance build focused on responsive storefront UI and fast Vercel hosting.
 - **IQ Test Online:** Built with React & JavaScript (ES6+), featuring distraction-free test progression and real-time scoring.
 - **Hostel Management System:** Relational MySQL backend with PHP RESTful APIs validated via Postman, combined with Core Java, Angular, and AWS workflows.
@@ -124,7 +126,7 @@ This portfolio is built with semantic **HTML5**, modern **CSS3** (custom propert
 - **Software Engineer** — *Abhijeet Technoplast, Pune* (`March 2026 – Present`)
   Building the **Smart Monitoring System** IoT platform with **Next.js** dashboards, **Golang** REST/WebSocket telemetry services, and **PM2 / PuTTY (SSH)** production deployments.
 - **Part-Time Freelance Web Developer** — *Independent / Client Projects* (`Ongoing`)
-  Delivering responsive client websites and e-commerce builds end-to-end from UI engineering to DNS, Vercel/VPS hosting, and PM2 process management.
+  Delivering responsive client websites, AI-enabled platforms, and e-commerce builds (**XoomGrid**, **Infomiles**, **New Collection Shop**) end-to-end from UI engineering to Gemini AI/Resend integration, DNS, Vercel/VPS hosting, and PM2 process management.
 - **Frontend Developer Intern** — *Leap &amp; Scale Private Limited* (`4 Aug 2025 – 17 Nov 2025`)
   Built React.js interfaces with Axios, MUI, Chakra UI, React Router, and REST API error handling tested with Postman on Linux.
 - **B.Sc. Information Technology (SPPU)** — *Shankarrao Butte Patil B.Sc.IT Senior College, Junnar* (`2022 – 2025`) &bull; **CGPA: 9.32 / 10.0**
@@ -143,6 +145,7 @@ Portfolio Rohan Badhe/
 ├── favicon.svg              # Custom RB monogram favicon
 ├── image.webp               # Profile portrait
 ├── logo.webp                # Infomiles project logo
+├── xoomgrid-logo.svg        # XoomGrid project logo
 ├── IQ.jpeg                  # IQ Test Online project banner
 ├── Hostel.jpeg              # Hostel Management System banner
 ├── Rohan Badhe Resume.pdf   # Downloadable resume
