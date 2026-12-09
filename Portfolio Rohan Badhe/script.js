@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = document.getElementById('header');
     const menuBtn = document.getElementById('menuBtn');
     const navLinks = document.getElementById('navLinks');
+    const navBackdrop = document.getElementById('navBackdrop');
     const navAnchors = document.querySelectorAll('.nav-links a');
     const themeToggle = document.getElementById('themeToggle');
     const scrollProgress = document.getElementById('scrollProgress');
@@ -71,6 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function setMenuOpen(isOpen) {
         if (!navLinks || !menuBtn) return;
         navLinks.classList.toggle('active', isOpen);
+        if (navBackdrop) {
+            navBackdrop.classList.toggle('active', isOpen);
+        }
         menuBtn.classList.toggle('open', isOpen);
         menuBtn.setAttribute('aria-expanded', String(isOpen));
         body.classList.toggle('no-scroll', isOpen);
@@ -81,6 +85,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const isOpen = !navLinks.classList.contains('active');
             setMenuOpen(isOpen);
         });
+    }
+
+    if (navBackdrop) {
+        navBackdrop.addEventListener('click', () => setMenuOpen(false));
     }
 
     navAnchors.forEach((link) => {
@@ -104,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('resize', () => {
-        if (window.innerWidth > 900 && navLinks && navLinks.classList.contains('active')) {
+        if (window.innerWidth > 1024 && navLinks && navLinks.classList.contains('active')) {
             setMenuOpen(false);
         }
     });
@@ -380,6 +388,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             ]
         },
+        infomiles: {
+            eyebrow: 'Live Web Platform • infomiles.in',
+            title: 'Infomiles',
+            summary:
+                'A production web platform deployed live at infomiles.in, built with a responsive layout, clean information architecture, and source code maintained on GitHub.',
+            highlights: [
+                'Live production deployment accessible at infomiles.in with custom domain configuration.',
+                'Fully responsive interface designed to adapt smoothly across desktop, tablet, and mobile devices.',
+                'Structured navigation and clean UI presentation for fast, accessible browsing.',
+                'Source code versioned and hosted publicly on GitHub.'
+            ],
+            tech: ['Web Platform', 'Responsive UI', 'Production Hosting', 'GitHub'],
+            links: [
+                {
+                    label: 'Live Demo',
+                    href: 'https://infomiles.in',
+                    icon: 'fas fa-external-link-alt',
+                    variant: 'primary-btn'
+                },
+                {
+                    label: 'Code',
+                    href: 'https://github.com/Rohan-Badhe/Infomiles-',
+                    icon: 'fab fa-github',
+                    variant: 'secondary-btn'
+                }
+            ]
+        },
         shop: {
             eyebrow: 'Part-Time Freelance • Live Storefront',
             title: 'New Collection Shop',
@@ -458,11 +493,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalHighlights = document.getElementById('modalHighlights');
     const modalTech = document.getElementById('modalTech');
     const modalLinks = document.getElementById('modalLinks');
+    let lastFocusedElement = null;
 
     function openProjectModal(key) {
         const data = projectDetails[key];
         if (!data || !projectModal) return;
 
+        lastFocusedElement = document.activeElement;
         modalEyebrow.textContent = data.eyebrow;
         modalTitle.textContent = data.title;
         modalSummary.textContent = data.summary;
@@ -495,6 +532,9 @@ document.addEventListener('DOMContentLoaded', () => {
         projectModal.classList.add('open');
         projectModal.setAttribute('aria-hidden', 'false');
         body.classList.add('no-scroll');
+        if (modalClose) {
+            modalClose.focus();
+        }
     }
 
     function closeProjectModal() {
@@ -503,6 +543,10 @@ document.addEventListener('DOMContentLoaded', () => {
         projectModal.setAttribute('aria-hidden', 'true');
         if (!navLinks || !navLinks.classList.contains('active')) {
             body.classList.remove('no-scroll');
+        }
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+            lastFocusedElement.focus();
+            lastFocusedElement = null;
         }
     }
 
