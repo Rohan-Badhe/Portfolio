@@ -47,6 +47,7 @@ This portfolio is built with semantic **HTML5**, modern **CSS3** (custom propert
 - **🖱️ Spotlight Glass Cards** — Cursor-tracked radial glow (`--mouse-x` / `--mouse-y`) across bento, skill, experience, project, and contact cards.
 - **🎛️ Interactive Skill Category Tabs** — Filter 24 skills across `All`, `Languages`, `Frontend`, `Backend & IoT`, `Hosting & DevOps`, and `Python Data` with animated progress bars.
 - **🗂️ Project Architecture Modal** — Deep-dive modal for every project with highlights, tech stack badges, live demo links, keyboard `Escape` support, and focus restoration.
+- **🤖 Gemini AI Portfolio Assistant** — Floating glassmorphic chat widget powered by **Google Gemini** (`/api/chat`) with portfolio context, quick-reply prompts, safe Markdown rendering, and `sessionStorage` history.
 - **📬 Smart Enquiry Contact Form** — Topic selector chips (`Freelance Project`, `Job / Role`, `IoT / Tech`, `General Enquiry`), live character counter, inline validation, one-click clipboard copy with toast notifications, and `mailto:` handoff.
 - **📱 Fully Responsive Navigation & Layout** — Slide-out drawer with backdrop blur below `1024px`, sticky scroll progress bar, and circular SVG back-to-top indicator.
 
@@ -139,9 +140,14 @@ This portfolio is built with semantic **HTML5**, modern **CSS3** (custom propert
 
 ```text
 Portfolio Rohan Badhe/
-├── index.html               # Semantic portfolio markup, theme preloader & modals
-├── style.css                # Dark/Light design tokens, bento grids & responsive breakpoints
-├── script.js                # Canvas particles, Typed.js, filters, modal & form validation
+├── index.html               # Semantic portfolio markup, chatbot widget, modals & contact form
+├── style.css                # Dark/Light design tokens, chatbot UI, bento grids & breakpoints
+├── script.js                # Canvas particles, Typed.js, Gemini chat & mailto form logic
+├── vercel-api.js            # Vercel serverless function (/api/chat, /api/health)
+├── vercel.json              # Vercel static CDN + /api/* serverless routing configuration
+├── .env                     # Local Gemini env variables (gitignored)
+├── .env.example             # Environment variable reference
+├── .gitignore               # Ignores .env and OS temporary files
 ├── favicon.svg              # Custom RB monogram favicon
 ├── image.webp               # Profile portrait
 ├── logo.webp                # Infomiles project logo
@@ -154,26 +160,18 @@ Portfolio Rohan Badhe/
 
 ---
 
-## 💻 Run Locally
+## 💻 Deploy on Vercel & Run Locally
 
-1. **Clone the repository**
+1. **Push to GitHub and import into Vercel** (set Root Directory to `Portfolio Rohan Badhe` if using the nested folder).
+2. **Add Environment Variables in Vercel** (**Project Settings → Environment Variables**):
 
-   ```bash
-   git clone https://github.com/Rohan-Badhe/Portfolio.git
-   cd "Portfolio/Portfolio Rohan Badhe"
+   ```env
+   GEMINI_API_KEY=your_google_gemini_api_key_here
+   GEMINI_MODEL=gemini-2.5-flash
    ```
 
-2. **Start any static server** (pick one):
-
-   ```bash
-   # Using Node.js
-   npx serve .
-
-   # Or using Python
-   python -m http.server 8080
-   ```
-
-3. Open `http://localhost:8080` (or the URL shown by `serve`) in your browser—or simply open `index.html` directly.
+3. **Redeploy on Vercel** so the new environment variables take effect.
+4. For local full-stack testing with `.env`, run `npx vercel dev` (or open `index.html` with any static server for UI-only preview).
 
 ---
 

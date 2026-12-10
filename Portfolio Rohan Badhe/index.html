@@ -1298,6 +1298,70 @@
         <i class="fas fa-arrow-up" aria-hidden="true"></i>
     </button>
 
+    <!-- Gemini AI Portfolio Chatbot -->
+    <div class="chatbot-widget" id="chatbotWidget">
+        <div class="chatbot-panel" id="chatbotPanel" role="dialog" aria-label="Rohan's AI Assistant" aria-hidden="true">
+            <div class="chatbot-header">
+                <div class="chatbot-identity">
+                    <div class="chatbot-avatar" aria-hidden="true">
+                        <i class="fas fa-robot"></i>
+                        <span class="chatbot-status-dot"></span>
+                    </div>
+                    <div>
+                        <h3>Rohan's AI Assistant</h3>
+                        <p id="chatbotStatusText">Powered by Google Gemini</p>
+                    </div>
+                </div>
+                <div class="chatbot-header-actions">
+                    <button type="button" class="chatbot-icon-btn" id="chatbotClear" aria-label="Clear chat history" title="Clear chat">
+                        <i class="fas fa-rotate-right" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="chatbot-icon-btn" id="chatbotClose" aria-label="Close AI chat" title="Close chat">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chatbot-messages" id="chatbotMessages" role="log" aria-live="polite"></div>
+
+            <div class="chatbot-suggestions" id="chatbotSuggestions" aria-label="Suggested questions">
+                <button type="button" class="chatbot-chip" data-prompt="What projects has Rohan built?">Projects</button>
+                <button type="button" class="chatbot-chip" data-prompt="Tell me about Rohan's IoT & Golang experience.">IoT &amp; Golang</button>
+                <button type="button" class="chatbot-chip" data-prompt="What is Rohan's tech stack and education?">Skills &amp; Education</button>
+                <button type="button" class="chatbot-chip" data-prompt="How can I contact or hire Rohan?">Hire / Contact</button>
+            </div>
+
+            <form class="chatbot-input-form" id="chatbotForm" novalidate>
+                <input
+                    type="text"
+                    id="chatbotInput"
+                    name="chatMessage"
+                    placeholder="Ask about Rohan's skills, projects, or hiring..."
+                    maxlength="1000"
+                    autocomplete="off"
+                    aria-label="Ask Rohan's AI Assistant"
+                >
+                <button type="submit" class="chatbot-send-btn" id="chatbotSend" aria-label="Send message">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+
+        <button
+            type="button"
+            class="chatbot-launcher"
+            id="chatbotLauncher"
+            aria-label="Open AI Portfolio Assistant"
+            aria-expanded="false"
+            aria-controls="chatbotPanel"
+            title="Ask Rohan's AI Assistant"
+        >
+            <i class="fas fa-robot chatbot-launcher-icon-open" aria-hidden="true"></i>
+            <i class="fas fa-times chatbot-launcher-icon-close" aria-hidden="true"></i>
+            <span class="chatbot-launcher-label">Ask AI</span>
+        </button>
+    </div>
+
     <!-- Toast Notification -->
     <div class="toast" id="toast" role="status" aria-live="polite">
         <i class="fas fa-check-circle" aria-hidden="true"></i>

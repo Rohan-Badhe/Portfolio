@@ -798,4 +798,273 @@ document.addEventListener('DOMContentLoaded', () => {
         resizeCanvas();
         requestAnimationFrame(drawParticles);
     }
+
+    // =========================================================================
+    // Gemini AI Portfolio Chatbot Widget
+    // =========================================================================
+    const chatbotWidget = document.getElementById('chatbotWidget');
+    const chatbotPanel = document.getElementById('chatbotPanel');
+    const chatbotLauncher = document.getElementById('chatbotLauncher');
+    const chatbotClose = document.getElementById('chatbotClose');
+    const chatbotClear = document.getElementById('chatbotClear');
+    const chatbotMessages = document.getElementById('chatbotMessages');
+    const chatbotSuggestions = document.getElementById('chatbotSuggestions');
+    const chatbotForm = document.getElementById('chatbotForm');
+    const chatbotInput = document.getElementById('chatbotInput');
+    const chatbotSend = document.getElementById('chatbotSend');
+    const chatbotStatusText = document.getElementById('chatbotStatusText');
+
+    if (chatbotWidget && chatbotPanel && chatbotLauncher && chatbotMessages && chatbotForm && chatbotInput) {
+        const CHAT_STORAGE_KEY = 'rb-chat-history';
+        const WELCOME_TEXT =
+            "Hi! I'm Rohan Badhe's AI portfolio assistant. Ask me about his IoT & Golang work at Abhijeet Technoplast, freelance projects (XoomGrid, Infomiles), skills, or how to get in touch!";
+
+        let chatHistory = [];
+        let isChatBusy = false;
+        let healthChecked = false;
+
+        function loadChatHistory() {
+            try {
+                const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveChatHistory() {
+            try {
+                sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory.slice(-20)));
+            } catch {
+                // Ignore storage errors
+            }
+        }
+
+        function appendInlineFormatted(container, text) {
+            const tokenPattern = /(\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s)]+|mailto:[^\s)]+)/g;
+            let lastIndex = 0;
+            let match;
+
+            while ((match = tokenPattern.exec(text)) !== null) {
+                if (match.index > lastIndex) {
+                    container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                }
+
+                const token = match[0];
+                if (token.startsWith('**') && token.endsWith('**')) {
+                    const strong = document.createElement('strong');
+                    strong.textContent = token.slice(2, -2);
+                    container.appendChild(strong);
+                } else if (token.startsWith('`') && token.endsWith('`')) {
+                    const code = document.createElement('code');
+                    code.textContent = token.slice(1, -1);
+                    container.appendChild(code);
+                } else {
+                    const a = document.createElement('a');
+                    a.href = token;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.textContent = token;
+                    container.appendChild(a);
+                }
+
+                lastIndex = tokenPattern.lastIndex;
+            }
+
+            if (lastIndex < text.length) {
+                container.appendChild(document.createTextNode(text.slice(lastIndex)));
+            }
+        }
+
+        function renderSafeMessageContent(el, text) {
+            const lines = String(text || '').split(/\r?\n/);
+            let currentList = null;
+
+            lines.forEach((rawLine) => {
+                const line = rawLine.trim();
+                if (!line) {
+                    currentList = null;
+                    return;
+                }
+
+                if (/^[-*•]\s+/.test(line)) {
+                    if (!currentList) {
+                        currentList = document.createElement('ul');
+                        el.appendChild(currentList);
+                    }
+                    const li = document.createElement('li');
+                    appendInlineFormatted(li, line.replace(/^[-*•]\s+/, ''));
+                    currentList.appendChild(li);
+                } else {
+                    currentList = null;
+                    const p = document.createElement('p');
+                    appendInlineFormatted(p, line);
+                    el.appendChild(p);
+                }
+            });
+        }
+
+        function appendChatBubble(role, text, isError = false) {
+            const div = document.createElement('div');
+            div.className = `chat-msg ${role === 'user' ? 'chat-msg--user' : 'chat-msg--bot'}${isError ? ' chat-msg--error' : ''}`;
+            renderSafeMessageContent(div, text);
+            chatbotMessages.appendChild(div);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            return div;
+        }
+
+        function showTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'chat-msg chat-msg--bot';
+            div.innerHTML = '<div class="chat-typing" aria-label="AI is typing"><span></span><span></span><span></span></div>';
+            chatbotMessages.appendChild(div);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            return div;
+        }
+
+        function renderAllMessages() {
+            chatbotMessages.innerHTML = '';
+            appendChatBubble('model', WELCOME_TEXT);
+            chatHistory.forEach((msg) => {
+                appendChatBubble(msg.role, msg.text);
+            });
+            if (chatbotSuggestions) {
+                chatbotSuggestions.style.display = chatHistory.length > 0 ? 'none' : 'flex';
+            }
+        }
+
+        async function checkChatHealth() {
+            if (healthChecked || window.location.protocol === 'file:') return;
+            healthChecked = true;
+            try {
+                const res = await fetch('/api/health');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (chatbotStatusText) {
+                    chatbotStatusText.textContent = data.geminiConfigured
+                        ? 'Powered by Google Gemini • Online'
+                        : 'Add GEMINI_API_KEY in Vercel Env';
+                }
+            } catch {
+                if (chatbotStatusText) {
+                    chatbotStatusText.textContent = 'Powered by Google Gemini';
+                }
+            }
+        }
+
+        function setChatbotOpen(open) {
+            chatbotWidget.classList.toggle('open', open);
+            chatbotPanel.setAttribute('aria-hidden', String(!open));
+            chatbotLauncher.setAttribute('aria-expanded', String(open));
+            if (open) {
+                checkChatHealth();
+                setTimeout(() => chatbotInput.focus(), 120);
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }
+        }
+
+        async function sendChatMessage(rawPrompt) {
+            const text = String(rawPrompt || '').trim();
+            if (!text || isChatBusy) return;
+
+            if (chatbotSuggestions) {
+                chatbotSuggestions.style.display = 'none';
+            }
+
+            appendChatBubble('user', text);
+            chatbotInput.value = '';
+
+            if (window.location.protocol === 'file:') {
+                appendChatBubble(
+                    'model',
+                    'Deploy on Vercel (or run `vercel dev`) with `GEMINI_API_KEY` set in Environment Variables to chat live.',
+                    true
+                );
+                return;
+            }
+
+            isChatBusy = true;
+            if (chatbotSend) chatbotSend.disabled = true;
+            const typingEl = showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        history: chatHistory.slice(-12)
+                    })
+                });
+
+                const data = await response.json().catch(() => ({}));
+                typingEl.remove();
+
+                if (!response.ok || !data.reply) {
+                    const errText =
+                        response.status === 404 || response.status === 405
+                            ? 'Chat API is unavailable here. Deploy on Vercel (or run `vercel dev`) with `GEMINI_API_KEY` configured.'
+                            : data.error || 'Sorry, I could not generate a response right now.';
+                    appendChatBubble('model', errText, true);
+                    return;
+                }
+
+                chatHistory.push({ role: 'user', text });
+                chatHistory.push({ role: 'model', text: data.reply });
+                saveChatHistory();
+                appendChatBubble('model', data.reply);
+            } catch {
+                typingEl.remove();
+                appendChatBubble(
+                    'model',
+                    'Network error. Please check your connection or Vercel deployment and try again.',
+                    true
+                );
+            } finally {
+                isChatBusy = false;
+                if (chatbotSend) chatbotSend.disabled = false;
+                chatbotInput.focus();
+            }
+        }
+
+        chatHistory = loadChatHistory();
+        renderAllMessages();
+
+        chatbotLauncher.addEventListener('click', () => {
+            setChatbotOpen(!chatbotWidget.classList.contains('open'));
+        });
+
+        if (chatbotClose) {
+            chatbotClose.addEventListener('click', () => setChatbotOpen(false));
+        }
+
+        if (chatbotClear) {
+            chatbotClear.addEventListener('click', () => {
+                chatHistory = [];
+                saveChatHistory();
+                renderAllMessages();
+                showToast('Chat history cleared.');
+            });
+        }
+
+        if (chatbotSuggestions) {
+            chatbotSuggestions.querySelectorAll('.chatbot-chip[data-prompt]').forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    sendChatMessage(chip.dataset.prompt);
+                });
+            });
+        }
+
+        chatbotForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendChatMessage(chatbotInput.value);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && chatbotWidget.classList.contains('open')) {
+                setChatbotOpen(false);
+            }
+        });
+    }
 });
